@@ -1,14 +1,29 @@
 
+// ======================================
 // STUDY BUDDY SCHEDULER
-// Subject Management System
+// SUBJECT MANAGEMENT + EXAM PLANNER
+// ======================================
 
-let subjects = JSON.parse(localStorage.getItem("studyBuddySubjects") || "[]");
+// LOAD SAVED DATA
 
-// Add subject management design
-const subjectStyle = document.createElement("style");
+let subjects = JSON.parse(
+    localStorage.getItem("studyBuddySubjects") || "[]"
+);
 
-subjectStyle.textContent = `
-.subject-section {
+let exams = JSON.parse(
+    localStorage.getItem("studyBuddyExams") || "[]"
+);
+
+
+// ======================================
+// ADD DESIGN
+// ======================================
+
+const extraStyle = document.createElement("style");
+
+extraStyle.textContent = `
+.subject-section,
+.exam-section {
     background: white;
     padding: 28px;
     border-radius: 17px;
@@ -16,7 +31,8 @@ subjectStyle.textContent = `
     margin: 25px 0;
 }
 
-.subject-form {
+.subject-form,
+.exam-form {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
@@ -24,16 +40,20 @@ subjectStyle.textContent = `
 }
 
 .subject-form input,
-.subject-form select {
+.subject-form select,
+.exam-form input,
+.exam-form select {
     padding: 12px;
     border: 1px solid #e5e0ef;
     border-radius: 9px;
     font-family: inherit;
     flex: 1;
     min-width: 130px;
+    background: white;
 }
 
-.subject-form button {
+.subject-form button,
+.exam-form button {
     background: #7865bb;
     color: white;
     border: none;
@@ -43,29 +63,35 @@ subjectStyle.textContent = `
     font-weight: 600;
 }
 
-.subject-list {
+.subject-list,
+.exam-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 14px;
     margin-top: 20px;
 }
 
-.subject-item {
+.subject-item,
+.exam-item {
     background: #f8f6fd;
     padding: 18px;
     border-radius: 12px;
 }
 
-.subject-item h4 {
+.subject-item h4,
+.exam-item h4 {
     margin-bottom: 9px;
 }
 
-.subject-item p {
+.subject-item p,
+.exam-item p {
     color: #827b98;
     font-size: 13px;
+    margin: 7px 0;
 }
 
-.subject-item button {
+.subject-item button,
+.exam-item button {
     margin-top: 12px;
     border: none;
     background: #eeeafd;
@@ -75,15 +101,30 @@ subjectStyle.textContent = `
     cursor: pointer;
 }
 
+.priority {
+    font-weight: 700;
+}
+
 .empty-message {
     color: #aaa5b8;
     font-size: 14px;
 }
+
+@media (max-width: 650px) {
+    .subject-section,
+    .exam-section {
+        padding: 18px;
+    }
+}
 `;
 
-document.head.appendChild(subjectStyle);
+document.head.appendChild(extraStyle);
 
-// Create subject management section
+
+// ======================================
+// SUBJECT MANAGEMENT
+// ======================================
+
 const subjectSection = document.createElement("section");
 
 subjectSection.className = "subject-section";
@@ -117,12 +158,11 @@ subjectSection.innerHTML = `
     <div class="subject-list" id="subjectList"></div>
 `;
 
-// Insert section into dashboard
-const welcomeSection = document.querySelector(".welcome");
+document.querySelector(".welcome").after(subjectSection);
 
-welcomeSection.after(subjectSection);
 
-// Save subjects
+// SAVE SUBJECTS
+
 function saveSubjects() {
     localStorage.setItem(
         "studyBuddySubjects",
@@ -130,22 +170,23 @@ function saveSubjects() {
     );
 }
 
-// Display subjects
+
+// DISPLAY SUBJECTS
+
 function displaySubjects() {
 
-    const subjectList = document.getElementById("subjectList");
+    const list = document.getElementById("subjectList");
 
-    subjectList.innerHTML = "";
+    list.innerHTML = "";
 
     if (subjects.length === 0) {
-        subjectList.innerHTML =
+        list.innerHTML =
             '<p class="empty-message">No subjects added yet.</p>';
     }
 
     subjects.forEach((subject, index) => {
 
         const item = document.createElement("div");
-
         item.className = "subject-item";
 
         const name = document.createElement("h4");
@@ -155,30 +196,26 @@ function displaySubjects() {
         difficulty.textContent =
             "Difficulty: " + subject.difficulty;
 
-        const deleteButton = document.createElement("button");
-        deleteButton.textContent = "Remove Subject";
+        const remove = document.createElement("button");
+        remove.textContent = "Remove Subject";
 
-        deleteButton.addEventListener("click", () => {
+        remove.addEventListener("click", () => {
             subjects.splice(index, 1);
             saveSubjects();
             displaySubjects();
         });
 
-        item.append(name, difficulty, deleteButton);
-
-        subjectList.appendChild(item);
-
+        item.append(name, difficulty, remove);
+        list.appendChild(item);
     });
 
-    // Update dashboard subject count
-    const subjectCount = document.querySelector(
-        ".stat-card h2"
-    );
-
-    subjectCount.textContent = subjects.length;
+    document.querySelector(".stat-card h2").textContent =
+        subjects.length;
 }
 
-// Add new subject
+
+// ADD SUBJECT
+
 document.getElementById("subjectForm").addEventListener(
     "submit",
     function(event) {
@@ -193,33 +230,283 @@ document.getElementById("subjectForm").addEventListener(
             "subjectDifficulty"
         ).value;
 
-        if (!name || !difficulty) {
-            return;
-        }
+        if (!name || !difficulty) return;
 
-        const alreadyExists = subjects.some(
+        const exists = subjects.some(
             subject =>
                 subject.name.toLowerCase() === name.toLowerCase()
         );
 
-        if (alreadyExists) {
-            alert("This subject has already been added!");
+        if (exists) {
+            alert("This subject already exists!");
             return;
         }
 
-        subjects.push({
-            name: name,
-            difficulty: difficulty
-        });
+        subjects.push({ name, difficulty });
 
         saveSubjects();
-
         displaySubjects();
 
         this.reset();
-
     }
 );
 
-// Load saved subjects
+
+// ======================================
+// EXAM PLANNER
+// ======================================
+
+const examSection = document.createElement("section");
+
+examSection.className = "exam-section";
+
+examSection.innerHTML = `
+    <h3>Exam Planner</h3>
+
+    <p class="empty-message">
+        Add your upcoming examinations and track your deadlines.
+    </p>
+
+    <form class="exam-form" id="examForm">
+
+        <input
+            type="text"
+            id="examName"
+            placeholder="Exam name"
+            required
+        >
+
+        <input
+            type="text"
+            id="examSubject"
+            placeholder="Subject"
+            required
+        >
+
+        <input
+            type="date"
+            id="examDate"
+            required
+        >
+
+        <select id="examPriority" required>
+            <option value="">Select priority</option>
+            <option value="Low">Low Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="High">High Priority</option>
+        </select>
+
+        <button type="submit">+ Add Exam</button>
+
+    </form>
+
+    <div class="exam-list" id="examList"></div>
+`;
+
+subjectSection.after(examSection);
+
+
+// GET TODAY'S DATE
+
+function getToday() {
+
+    const today = new Date();
+
+    const year = today.getFullYear();
+
+    const month = String(
+        today.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        today.getDate()
+    ).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+
+// PREVENT PAST EXAM DATES
+
+document.getElementById("examDate").min = getToday();
+
+
+// SAVE EXAMS
+
+function saveExams() {
+
+    localStorage.setItem(
+        "studyBuddyExams",
+        JSON.stringify(exams)
+    );
+}
+
+
+// CALCULATE DAYS REMAINING
+
+function daysRemaining(dateString) {
+
+    const [year, month, day] = dateString
+        .split("-")
+        .map(Number);
+
+    const examDate = Date.UTC(
+        year,
+        month - 1,
+        day
+    );
+
+    const today = new Date();
+
+    const todayDate = Date.UTC(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate()
+    );
+
+    return Math.round(
+        (examDate - todayDate) / 86400000
+    );
+}
+
+
+// DISPLAY EXAMS
+
+function displayExams() {
+
+    const list = document.getElementById("examList");
+
+    list.innerHTML = "";
+
+    exams.sort(
+        (a, b) => a.date.localeCompare(b.date)
+    );
+
+    if (exams.length === 0) {
+        list.innerHTML =
+            '<p class="empty-message">No exams added yet.</p>';
+    }
+
+    exams.forEach((exam, index) => {
+
+        const item = document.createElement("div");
+
+        item.className = "exam-item";
+
+        const name = document.createElement("h4");
+        name.textContent = exam.name;
+
+        const subject = document.createElement("p");
+        subject.textContent = "Subject: " + exam.subject;
+
+        const date = document.createElement("p");
+        date.textContent = "Date: " + exam.date;
+
+        const priority = document.createElement("p");
+        priority.className = "priority";
+        priority.textContent = "Priority: " + exam.priority;
+
+        const remaining = document.createElement("p");
+
+        const days = daysRemaining(exam.date);
+
+        if (days === 0) {
+            remaining.textContent = "Exam is today!";
+        } else if (days > 0) {
+            remaining.textContent =
+                days + " days remaining";
+        } else {
+            remaining.textContent = "Exam date has passed";
+        }
+
+        const remove = document.createElement("button");
+
+        remove.textContent = "Remove Exam";
+
+        remove.addEventListener("click", () => {
+
+            exams.splice(index, 1);
+
+            saveExams();
+            displayExams();
+        });
+
+        item.append(
+            name,
+            subject,
+            date,
+            priority,
+            remaining,
+            remove
+        );
+
+        list.appendChild(item);
+    });
+
+    // UPDATE UPCOMING EXAM COUNT
+
+    const upcomingCount = exams.filter(
+        exam => daysRemaining(exam.date) >= 0
+    ).length;
+
+    document.querySelectorAll(".stat-card h2")[1]
+        .textContent = upcomingCount;
+}
+
+
+// ADD EXAM
+
+document.getElementById("examForm").addEventListener(
+    "submit",
+    function(event) {
+
+        event.preventDefault();
+
+        const name = document.getElementById(
+            "examName"
+        ).value.trim();
+
+        const subject = document.getElementById(
+            "examSubject"
+        ).value.trim();
+
+        const date = document.getElementById(
+            "examDate"
+        ).value;
+
+        const priority = document.getElementById(
+            "examPriority"
+        ).value;
+
+        if (!name || !subject || !date || !priority) {
+            return;
+        }
+
+        if (date < getToday()) {
+            alert("Please select a future date or today's date.");
+            return;
+        }
+
+        exams.push({
+            name,
+            subject,
+            date,
+            priority
+        });
+
+        saveExams();
+        displayExams();
+
+        this.reset();
+
+        document.getElementById("examDate").min = getToday();
+    }
+);
+
+
+// ======================================
+// LOAD SAVED DATA
+// ======================================
+
 displaySubjects();
+displayExams();
