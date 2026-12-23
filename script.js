@@ -1015,11 +1015,16 @@ window.currentTimetable = timetable;
 
     // DISPLAY TIMETABLE
 
+    
+    // DISPLAY TIMETABLE
+
     output.innerHTML = "";
 
     if (timetable.length === 0) {
         output.innerHTML =
             "<p>No complete one-hour study sessions fit your availability.</p>";
+
+        updateProgress();
         return;
     }
 
@@ -1032,71 +1037,66 @@ window.currentTimetable = timetable;
         if (sessions.length === 0) return;
 
         const dayBox = document.createElement("div");
-
         dayBox.className = "timetable-day";
 
         const heading = document.createElement("h4");
-
         heading.textContent = day;
 
         dayBox.appendChild(heading);
 
-       
-sessions.forEach(session => {
+        sessions.forEach(session => {
 
-    const item = document.createElement("div");
+            const item = document.createElement("div");
+            item.className = "timetable-session";
 
-    item.className = "timetable-session";
+            const sessionId =
+                `${session.day}-${session.subject}-${session.start}`;
 
-    const sessionId = `${session.day}-${session.subject}-${session.start}`;
+            const isCompleted =
+                completedSessions.includes(sessionId);
 
-    const isCompleted = completedSessions.includes(sessionId);
+            item.innerHTML = `
+                <strong>${session.subject}</strong>
+                <p>${session.start} - ${session.end}</p>
+                <small>Study session: 1 hour</small>
+            `;
 
-    item.innerHTML = `
-        <strong>${session.subject}</strong>
-        <p>${session.start} - ${session.end}</p>
-        <small>Study session: 1 hour</small>
-    `;
+            const completeButton = document.createElement("button");
 
-    const completeButton = document.createElement("button");
+            completeButton.textContent = isCompleted
+                ? "Completed ✓"
+                : "Mark as Completed";
 
-    completeButton.textContent = isCompleted
-        ? "Completed ✓"
-        : "Mark as Completed";
+            completeButton.disabled = isCompleted;
 
-    completeButton.disabled = isCompleted;
+            completeButton.addEventListener("click", () => {
 
-    completeButton.addEventListener("click", () => {
+                if (!completedSessions.includes(sessionId)) {
+                    completedSessions.push(sessionId);
+                }
 
-        completedSessions.push(sessionId);
+                localStorage.setItem(
+                    "completedSessions",
+                    JSON.stringify(completedSessions)
+                );
 
-        localStorage.setItem(
-            "completedSessions",
-            JSON.stringify(completedSessions)
-        );
+                completeButton.textContent = "Completed ✓";
+                completeButton.disabled = true;
 
-        completeButton.textContent = "Completed ✓";
+                updateProgress();
+            });
 
-        completeButton.disabled = true;
-
-        updateProgress();
-    });
-
-    item.appendChild(completeButton);
-
-    dayBox.appendChild(item);
-});
-
-
+            item.appendChild(completeButton);
             dayBox.appendChild(item);
         });
 
         output.appendChild(dayBox);
     });
 
+    updateProgress();
+
     alert("Your weekly study timetable has been generated!");
 
-});
 
 // =====================================
 // PROGRESS TRACKING
@@ -1198,15 +1198,19 @@ document.head.appendChild(progressStyle);
 
 // Update progress information
 
+
 function updateProgress() {
 
-   const total = (window.currentTimetable || []).length;
+    const currentTimetable =
+        window.currentTimetable || [];
 
-const completed = completedSessions.filter(id =>
-    window.currentTimetable.some(session =>
-        id === `${session.day}-${session.subject}-${session.start}`
-    )
-).length;
+    const total = currentTimetable.length;
+
+    const completed = completedSessions.filter(id =>
+        currentTimetable.some(session =>
+            id === `${session.day}-${session.subject}-${session.start}`
+        )
+    ).length;
 
     const pending = Math.max(0, total - completed);
 
@@ -1228,5 +1232,6 @@ const completed = completedSessions.filter(id =>
     document.getElementById("progressPercentage").textContent =
         percentage + "% completed";
 }
+
 
 updateProgress();
