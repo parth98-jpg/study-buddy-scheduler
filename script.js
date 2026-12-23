@@ -814,3 +814,251 @@ document.getElementById("availabilityForm").addEventListener(
 
 displayAvailability();
 
+
+// ======================================
+// AUTOMATIC TIMETABLE GENERATOR
+// ======================================
+
+const timetableSection = document.createElement("section");
+
+timetableSection.className = "availability-section";
+
+timetableSection.innerHTML = `
+    <h3>Automatic Timetable Generator</h3>
+
+    <p class="empty-message">
+        Generate a personalized weekly study timetable.
+    </p>
+
+    <button id="generateTimetable">
+        Generate My Timetable
+    </button>
+
+    <div id="timetableOutput"></div>
+`;
+
+availabilitySection.after(timetableSection);
+
+
+// TIMETABLE BUTTON DESIGN
+
+const timetableButtonStyle = document.createElement("style");
+
+timetableButtonStyle.textContent = `
+    #generateTimetable {
+        background: #7865bb;
+        color: white;
+        border: none;
+        padding: 13px 22px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-weight: 600;
+        margin: 15px 0;
+    }
+
+    .timetable-day {
+        background: #f8f6fd;
+        padding: 18px;
+        border-radius: 12px;
+        margin: 15px 0;
+    }
+
+    .timetable-session {
+        padding: 12px;
+        margin: 10px 0;
+        background: white;
+        border-radius: 8px;
+        border-left: 4px solid #7865bb;
+    }
+`;
+
+document.head.appendChild(timetableButtonStyle);
+
+
+// GENERATE TIMETABLE
+
+document.getElementById("generateTimetable")
+.addEventListener("click", function() {
+
+    const output = document.getElementById("timetableOutput");
+
+    if (subjects.length === 0) {
+        alert("Please add your subjects first!");
+        return;
+    }
+
+    if (availability.length === 0) {
+        alert("Please add your weekly availability first!");
+        return;
+    }
+
+    const days = [
+        "Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday", "Saturday", "Sunday"
+    ];
+
+    const counts = {};
+
+    subjects.forEach(subject => {
+        counts[subject.name] = 0;
+    });
+
+    const timetable = [];
+
+    function timeToMinutes(time) {
+        const parts = time.split(":").map(Number);
+        return parts[0] * 60 + parts[1];
+    }
+
+    function minutesToTime(minutes) {
+        const hours = Math.floor(minutes / 60);
+        const mins = minutes % 60;
+
+        return String(hours).padStart(2, "0")
+            + ":" + String(mins).padStart(2, "0");
+    }
+
+    function chooseSubject(previousSubject) {
+
+        let ranked = subjects.map(subject => {
+
+            const difficulty = {
+                Easy: 1,
+                Medium: 2,
+                Hard: 3
+            };
+
+            const relatedExams = exams.filter(exam =>
+                exam.subject.trim().toLowerCase() ===
+                subject.name.trim().toLowerCase()
+                && daysRemaining(exam.date) >= 0
+            );
+
+            relatedExams.sort((a, b) =>
+                a.date.localeCompare(b.date)
+            );
+
+            let examScore = 0;
+
+            if (relatedExams.length > 0) {
+
+                const exam = relatedExams[0];
+
+                const priority = {
+                    Low: 1,
+                    Medium: 2,
+                    High: 3
+                };
+
+                const remaining = daysRemaining(exam.date);
+
+                examScore =
+                    priority[exam.priority] * 3
+                    + Math.max(0, 14 - remaining);
+            }
+
+            return {
+                subject: subject,
+                score:
+                    difficulty[subject.difficulty] * 2
+                    + examScore
+                    - counts[subject.name] * 3
+            };
+
+        });
+
+        ranked.sort((a, b) => b.score - a.score);
+
+        if (
+            ranked.length > 1 &&
+            ranked[0].subject.name === previousSubject
+        ) {
+            return ranked[1].subject;
+        }
+
+        return ranked[0].subject;
+    }
+
+
+    // CREATE STUDY SESSIONS
+
+    availability.forEach(slot => {
+
+        let current = timeToMinutes(slot.start);
+
+        const ending = timeToMinutes(slot.end);
+
+        let previousSubject = "";
+
+        while (current + 60 <= ending) {
+
+            const selected = chooseSubject(previousSubject);
+
+            const session = {
+                day: slot.day,
+                subject: selected.name,
+                start: minutesToTime(current),
+                end: minutesToTime(current + 60)
+            };
+
+            timetable.push(session);
+
+            counts[selected.name]++;
+
+            previousSubject = selected.name;
+
+            // 10-minute break between sessions
+            current += 70;
+        }
+    });
+
+
+    // DISPLAY TIMETABLE
+
+    output.innerHTML = "";
+
+    if (timetable.length === 0) {
+        output.innerHTML =
+            "<p>No complete one-hour study sessions fit your availability.</p>";
+        return;
+    }
+
+    days.forEach(day => {
+
+        const sessions = timetable.filter(
+            session => session.day === day
+        );
+
+        if (sessions.length === 0) return;
+
+        const dayBox = document.createElement("div");
+
+        dayBox.className = "timetable-day";
+
+        const heading = document.createElement("h4");
+
+        heading.textContent = day;
+
+        dayBox.appendChild(heading);
+
+        sessions.forEach(session => {
+
+            const item = document.createElement("div");
+
+            item.className = "timetable-session";
+
+            item.innerHTML = `
+                <strong>${session.subject}</strong>
+                <p>${session.start} - ${session.end}</p>
+                <small>Study session: 1 hour</small>
+            `;
+
+            dayBox.appendChild(item);
+        });
+
+        output.appendChild(dayBox);
+    });
+
+    alert("Your weekly study timetable has been generated!");
+
+});
