@@ -998,11 +998,14 @@ return {
             const selected = chooseSubject(previousSubject);
 
             const session = {
-                day: slot.day,
-                subject: selected.name,
-                start: minutesToTime(current),
-                end: minutesToTime(current + 60)
-            };
+    day: slot.day,
+    subject: selected.name,
+    start: minutesToTime(current),
+    end: minutesToTime(current + 60),
+    priority: missedSessions.filter(id =>
+        id.split("-")[1] === selected.name
+    ).length > 0 ? "High" : "Normal"
+};
 
             timetable.push(session);
 
@@ -1073,6 +1076,7 @@ localStorage.setItem(
                 <strong>${session.subject}</strong>
                 <p>${session.start} - ${session.end}</p>
                 <small>Study session: 1 hour</small>
+                <small>Priority: ${session.priority}</small>
             `;
 
             const completeButton = document.createElement("button");
