@@ -957,16 +957,19 @@ document.getElementById("generateTimetable")
                     + Math.max(0, 14 - remaining);
             }
 
-            return {
-                subject: subject,
-                score:
-                    difficulty[subject.difficulty] * 2
-                    + examScore
-                    - counts[subject.name] * 3
-            };
+            // Give extra priority to subjects with missed sessions
+const missedCount = missedSessions.filter(id =>
+    id.split("-")[1] === subject.name
+).length;
 
-        });
-
+return {
+    subject: subject,
+    score:
+        difficulty[subject.difficulty] * 2
+        + examScore
+        + missedCount * 5
+        - counts[subject.name] * 3
+};
         ranked.sort((a, b) => b.score - a.score);
 
         if (
@@ -1012,7 +1015,18 @@ document.getElementById("generateTimetable")
         }
     });
 window.currentTimetable = timetable;
+// REMOVE MISSED RECORDS FOR SESSIONS NOW RESCHEDULED
 
+missedSessions = missedSessions.filter(id =>
+    !timetable.some(session =>
+        id === `${session.day}-${session.subject}-${session.start}`
+    )
+);
+
+localStorage.setItem(
+    "missedSessions",
+    JSON.stringify(missedSessions)
+);
     // DISPLAY TIMETABLE
 
     
