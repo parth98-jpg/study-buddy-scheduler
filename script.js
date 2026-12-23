@@ -1096,7 +1096,7 @@ window.currentTimetable = timetable;
     updateProgress();
 
     alert("Your weekly study timetable has been generated!");
-
+});
 
 // =====================================
 // PROGRESS TRACKING
