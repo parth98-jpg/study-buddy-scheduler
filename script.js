@@ -969,7 +969,8 @@ return {
         + examScore
         + missedCount * 5
         - counts[subject.name] * 3
-};
+}; 
+        });
         ranked.sort((a, b) => b.score - a.score);
 
         if (
