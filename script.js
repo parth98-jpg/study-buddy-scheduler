@@ -1069,24 +1069,63 @@ window.currentTimetable = timetable;
 
             completeButton.disabled = isCompleted;
 
-            completeButton.addEventListener("click", () => {
+          // MARK SESSION AS COMPLETED
 
-                if (!completedSessions.includes(sessionId)) {
-                    completedSessions.push(sessionId);
-                }
+completeButton.addEventListener("click", () => {
 
-                localStorage.setItem(
-                    "completedSessions",
-                    JSON.stringify(completedSessions)
-                );
+    if (!completedSessions.includes(sessionId)) {
+        completedSessions.push(sessionId);
+    }
 
-                completeButton.textContent = "Completed ✓";
-                completeButton.disabled = true;
+    // Remove from missed sessions if previously marked
+    missedSessions = missedSessions.filter(
+        id => id !== sessionId
+    );
 
-                updateProgress();
-            });
+    localStorage.setItem(
+        "completedSessions",
+        JSON.stringify(completedSessions)
+    );
 
-            item.appendChild(completeButton);
+    localStorage.setItem(
+        "missedSessions",
+        JSON.stringify(missedSessions)
+    );
+
+    completeButton.textContent = "Completed ✓";
+    completeButton.disabled = true;
+
+    updateProgress();
+});
+
+// MARK SESSION AS MISSED
+
+const missedButton = document.createElement("button");
+
+missedButton.textContent = missedSessions.includes(sessionId)
+    ? "Missed ✓"
+    : "Mark as Missed";
+
+missedButton.disabled = completedSessions.includes(sessionId);
+
+missedButton.addEventListener("click", () => {
+
+    if (!missedSessions.includes(sessionId)) {
+        missedSessions.push(sessionId);
+    }
+
+    localStorage.setItem(
+        "missedSessions",
+        JSON.stringify(missedSessions)
+    );
+
+    missedButton.textContent = "Missed ✓";
+    missedButton.disabled = true;
+
+});
+
+item.appendChild(completeButton);
+item.appendChild(missedButton);
             dayBox.appendChild(item);
         });
 
@@ -1105,7 +1144,11 @@ window.currentTimetable = timetable;
 let completedSessions = JSON.parse(
     localStorage.getItem("completedSessions")
 ) || [];
+// SAVE MISSED STUDY SESSIONS
 
+let missedSessions = JSON.parse(
+    localStorage.getItem("missedSessions")
+) || [];
 const progressSection = document.createElement("section");
 
 progressSection.id = "progressSection";
