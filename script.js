@@ -1011,7 +1011,7 @@ document.getElementById("generateTimetable")
             current += 70;
         }
     });
-
+window.currentTimetable = timetable;
 
     // DISPLAY TIMETABLE
 
@@ -1041,17 +1041,52 @@ document.getElementById("generateTimetable")
 
         dayBox.appendChild(heading);
 
-        sessions.forEach(session => {
+       
+sessions.forEach(session => {
 
-            const item = document.createElement("div");
+    const item = document.createElement("div");
 
-            item.className = "timetable-session";
+    item.className = "timetable-session";
 
-            item.innerHTML = `
-                <strong>${session.subject}</strong>
-                <p>${session.start} - ${session.end}</p>
-                <small>Study session: 1 hour</small>
-            `;
+    const sessionId = `${session.day}-${session.subject}-${session.start}`;
+
+    const isCompleted = completedSessions.includes(sessionId);
+
+    item.innerHTML = `
+        <strong>${session.subject}</strong>
+        <p>${session.start} - ${session.end}</p>
+        <small>Study session: 1 hour</small>
+    `;
+
+    const completeButton = document.createElement("button");
+
+    completeButton.textContent = isCompleted
+        ? "Completed ✓"
+        : "Mark as Completed";
+
+    completeButton.disabled = isCompleted;
+
+    completeButton.addEventListener("click", () => {
+
+        completedSessions.push(sessionId);
+
+        localStorage.setItem(
+            "completedSessions",
+            JSON.stringify(completedSessions)
+        );
+
+        completeButton.textContent = "Completed ✓";
+
+        completeButton.disabled = true;
+
+        updateProgress();
+    });
+
+    item.appendChild(completeButton);
+
+    dayBox.appendChild(item);
+});
+
 
             dayBox.appendChild(item);
         });
@@ -1062,3 +1097,136 @@ document.getElementById("generateTimetable")
     alert("Your weekly study timetable has been generated!");
 
 });
+
+// =====================================
+// PROGRESS TRACKING
+// =====================================
+
+let completedSessions = JSON.parse(
+    localStorage.getItem("completedSessions")
+) || [];
+
+const progressSection = document.createElement("section");
+
+progressSection.id = "progressSection";
+
+progressSection.innerHTML = `
+    <h2>My Study Progress</h2>
+
+    <div class="progress-stats">
+        <div class="progress-card">
+            <h3 id="totalSessions">0</h3>
+            <p>Total Sessions</p>
+        </div>
+
+        <div class="progress-card">
+            <h3 id="completedCount">0</h3>
+            <p>Completed</p>
+        </div>
+
+        <div class="progress-card">
+            <h3 id="pendingCount">0</h3>
+            <p>Pending</p>
+        </div>
+
+        <div class="progress-card">
+            <h3 id="studyHours">0</h3>
+            <p>Study Hours</p>
+        </div>
+    </div>
+
+    <h3>Overall Completion</h3>
+
+    <div class="progress-bar">
+        <div id="progressFill"></div>
+    </div>
+
+    <p id="progressPercentage">0% completed</p>
+`;
+
+timetableSection.after(progressSection);
+
+// Progress styles
+
+const progressStyle = document.createElement("style");
+
+progressStyle.textContent = `
+    #progressSection {
+        margin-top: 30px;
+        padding: 25px;
+        background: white;
+        border-radius: 15px;
+    }
+
+    .progress-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .progress-card {
+        background: #f3f0ff;
+        padding: 18px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .progress-card h3 {
+        font-size: 25px;
+        margin-bottom: 5px;
+        color: #6651b8;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 14px;
+        background: #e8e5f2;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    #progressFill {
+        width: 0%;
+        height: 100%;
+        background: #8065d8;
+        transition: width 0.3s;
+    }
+`;
+
+document.head.appendChild(progressStyle);
+
+// Update progress information
+
+function updateProgress() {
+
+   const total = (window.currentTimetable || []).length;
+
+const completed = completedSessions.filter(id =>
+    window.currentTimetable.some(session =>
+        id === `${session.day}-${session.subject}-${session.start}`
+    )
+).length;
+
+    const pending = Math.max(0, total - completed);
+
+    const percentage = total > 0
+        ? Math.round((completed / total) * 100)
+        : 0;
+
+    document.getElementById("totalSessions").textContent = total;
+
+    document.getElementById("completedCount").textContent = completed;
+
+    document.getElementById("pendingCount").textContent = pending;
+
+    document.getElementById("studyHours").textContent = completed;
+
+    document.getElementById("progressFill").style.width =
+        percentage + "%";
+
+    document.getElementById("progressPercentage").textContent =
+        percentage + "% completed";
+}
+
+updateProgress();
