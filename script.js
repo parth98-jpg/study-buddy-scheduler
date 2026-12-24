@@ -919,7 +919,20 @@ document.getElementById("generateTimetable")
     }
 
     function chooseSubject(previousSubject) {
+// PRIORITIZE MISSED STUDY SESSIONS
 
+const missedSubject = subjects.find(subject => {
+
+    const missedCount = missedSessions.filter(id =>
+        id.split("-").slice(1, -1).join("-") === subject.name
+    ).length;
+
+    return counts[subject.name] < missedCount;
+});
+
+if (missedSubject && missedSubject.name !== previousSubject) {
+    return missedSubject;
+}
         let ranked = subjects.map(subject => {
 
             const difficulty = {
