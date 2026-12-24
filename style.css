@@ -263,6 +263,13 @@ body {
     .welcome h2 {
         font-size: 22px;
     }
+    html {
+    scroll-behavior: smooth;
+}
+
+.main-content section {
+    scroll-margin-top: 25px;
+}
 
     .topbar h1 {
         font-size: 23px;
