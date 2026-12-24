@@ -959,7 +959,7 @@ document.getElementById("generateTimetable")
 
             // Give extra priority to subjects with missed sessions
 const missedCount = missedSessions.filter(id =>
-    id.split("-")[1] === subject.name
+    id.split("-").slice(1, -1).join("-") === subject.name
 ).length;
 
 return {
@@ -1019,18 +1019,6 @@ return {
         }
     });
 window.currentTimetable = timetable;
-// REMOVE MISSED RECORDS FOR SESSIONS NOW RESCHEDULED
-
-missedSessions = missedSessions.filter(id =>
-    !timetable.some(session =>
-        id === `${session.day}-${session.subject}-${session.start}`
-    )
-);
-
-localStorage.setItem(
-    "missedSessions",
-    JSON.stringify(missedSessions)
-);
     // DISPLAY TIMETABLE
 
     
