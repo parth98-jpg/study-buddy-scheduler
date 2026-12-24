@@ -1298,3 +1298,20 @@ function updateProgress() {
 
 
 updateProgress();
+
+// UPDATE ACTIVE SIDEBAR MENU
+
+const navLinks = document.querySelectorAll(".sidebar nav a");
+
+navLinks.forEach(link => {
+    link.addEventListener("click", function () {
+
+        // Remove active style from all links
+        navLinks.forEach(item => {
+            item.classList.remove("active");
+        });
+
+        // Add active style to the clicked link
+        this.classList.add("active");
+    });
+});
