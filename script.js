@@ -128,7 +128,7 @@ document.head.appendChild(extraStyle);
 const subjectSection = document.createElement("section");
 
 subjectSection.className = "subject-section";
-
+subjectSection.id = "subjects";
 subjectSection.innerHTML = `
     <h3>My Subjects</h3>
     <p class="empty-message">
@@ -259,7 +259,7 @@ document.getElementById("subjectForm").addEventListener(
 const examSection = document.createElement("section");
 
 examSection.className = "exam-section";
-
+examSection.id = "exams";
 examSection.innerHTML = `
     <h3>Exam Planner</h3>
 
@@ -610,7 +610,7 @@ document.head.appendChild(availabilityStyle);
 const availabilitySection = document.createElement("section");
 
 availabilitySection.className = "availability-section";
-
+availabilitySection.id = "availability";
 availabilitySection.innerHTML = `
     <h3>My Weekly Availability</h3>
 
@@ -822,7 +822,7 @@ displayAvailability();
 const timetableSection = document.createElement("section");
 
 timetableSection.className = "availability-section";
-
+timetableSection.id = "schedule";
 timetableSection.innerHTML = `
     <h3>Automatic Timetable Generator</h3>
 
