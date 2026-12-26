@@ -275,6 +275,7 @@ body {
         font-size: 23px;
     }
 }
+
 /* MOBILE RESPONSIVE DESIGN */
 
 @media screen and (max-width: 768px) {
@@ -287,18 +288,27 @@ body {
         width: 100%;
         height: auto;
         position: relative;
-        padding: 15px;
+        padding: 12px 15px;
+    }
+
+    .sidebar .logo {
+        font-size: 21px;
+        margin-bottom: 12px;
     }
 
     .sidebar nav {
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
         gap: 8px;
+        padding-bottom: 8px;
     }
 
     .sidebar nav a {
+        white-space: nowrap;
         font-size: 13px;
-        padding: 8px 10px;
+        padding: 9px 12px;
     }
 
     .sidebar-bottom {
@@ -307,16 +317,16 @@ body {
 
     .main-content {
         width: 100%;
-        padding: 20px 15px;
+        padding: 18px 15px;
     }
 
     .topbar {
         flex-wrap: wrap;
-        gap: 15px;
+        gap: 12px;
     }
 
     .stats {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
     }
 
@@ -325,27 +335,23 @@ body {
     }
 
     .welcome {
-        padding: 25px 18px;
-    }
-
-    .content-card,
-    .stat-card {
-        width: 100%;
+        padding: 22px 16px;
     }
 }
 
 @media screen and (max-width: 480px) {
 
-    .stats {
-        grid-template-columns: 1fr;
-    }
-
     .topbar h1 {
-        font-size: 24px;
+        font-size: 23px;
     }
 
     .welcome h2 {
-        font-size: 21px;
+        font-size: 20px;
+    }
+
+    .stat-card {
+        padding: 14px;
+        min-width: 0;
     }
 
     .sidebar nav a {
