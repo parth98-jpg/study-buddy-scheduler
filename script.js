@@ -1040,6 +1040,33 @@ return {
         }
     });
 window.currentTimetable = timetable;
+    updateTodaySchedule();
+    // UPDATE TODAY'S STUDY SCHEDULE PREVIEW
+
+function updateTodaySchedule() {
+    const today = new Date().toLocaleDateString("en-US", {
+        weekday: "long"
+    });
+
+    const todaySessions = (window.currentTimetable || []).filter(
+        session => session.day === today
+    );
+
+    const preview = document.querySelector(
+        ".bottom-section .content-card:first-child p"
+    );
+
+    if (!preview) return;
+
+    if (todaySessions.length === 0) {
+        preview.textContent = "No study sessions planned for today.";
+        return;
+    }
+
+    preview.innerHTML = todaySessions.map(session =>
+        `<p>${session.subject} — ${session.start} to ${session.end}</p>`
+    ).join("");
+}
     // DISPLAY TIMETABLE
 
     
