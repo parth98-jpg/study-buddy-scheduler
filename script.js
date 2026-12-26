@@ -13,7 +13,13 @@ let subjects = JSON.parse(
 let exams = JSON.parse(
     localStorage.getItem("studyBuddyExams") || "[]"
 );
+let completedSessions = JSON.parse(
+    localStorage.getItem("completedSessions")
+) || [];
 
+let missedSessions = JSON.parse(
+    localStorage.getItem("missedSessions")
+) || [];
 
 // ======================================
 // ADD DESIGN
@@ -1163,14 +1169,6 @@ item.appendChild(missedButton);
 // PROGRESS TRACKING
 // =====================================
 
-let completedSessions = JSON.parse(
-    localStorage.getItem("completedSessions")
-) || [];
-// SAVE MISSED STUDY SESSIONS
-
-let missedSessions = JSON.parse(
-    localStorage.getItem("missedSessions")
-) || [];
 const progressSection = document.createElement("section");
 
 progressSection.id = "progressSection";
