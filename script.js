@@ -244,11 +244,19 @@ document.getElementById("subjectForm").addEventListener(
 
        subjects.push({ name, difficulty });
 
-saveSubjects();
-displaySubjects();
-updateDashboardStats();
+        saveSubjects();
+        displaySubjects();
+        updateDashboardStats();
 
-this.reset();
+        this.reset();
+
+    }
+);
+
+
+// ======================================
+// EXAM PLANNER
+// ======================================
 
 
 // ======================================
