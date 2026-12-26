@@ -1366,7 +1366,39 @@ function updateDashboardStats() {
 }
 
 updateDashboardStats();
+// UPDATE UPCOMING EXAMS PREVIEW
 
+function updateUpcomingExamsPreview() {
+    const preview = document.querySelector(
+        ".bottom-section .content-card:last-child p"
+    );
+
+    if (!preview) return;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const upcoming = exams
+        .filter(exam => {
+            const examDate = new Date(exam.date + "T00:00:00");
+            return examDate >= today;
+        })
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    if (upcoming.length === 0) {
+        preview.textContent = "No upcoming exams scheduled.";
+        return;
+    }
+
+    preview.innerHTML = upcoming.slice(0, 3).map(exam => `
+        <p>
+            <strong>${exam.name}</strong> — 
+            ${new Date(exam.date + "T00:00:00").toLocaleDateString()}
+        </p>
+    `).join("");
+}
+
+updateUpcomingExamsPreview();
 // UPDATE ACTIVE SIDEBAR MENU
 
 const navLinks = document.querySelectorAll(".sidebar nav a");
