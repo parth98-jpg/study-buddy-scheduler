@@ -200,17 +200,17 @@ function displaySubjects() {
         remove.textContent = "Remove Subject";
 
         remove.addEventListener("click", () => {
-            subjects.splice(index, 1);
-            saveSubjects();
-            displaySubjects();
+           subjects.splice(index, 1);
+saveSubjects();
+displaySubjects();
+updateDashboardStats();
         });
 
         item.append(name, difficulty, remove);
         list.appendChild(item);
     });
 
-    document.querySelector(".stat-card h2").textContent =
-        subjects.length;
+
 }
 
 
@@ -242,14 +242,13 @@ document.getElementById("subjectForm").addEventListener(
             return;
         }
 
-        subjects.push({ name, difficulty });
+       subjects.push({ name, difficulty });
 
-        saveSubjects();
-        displaySubjects();
+saveSubjects();
+displaySubjects();
+updateDashboardStats();
 
-        this.reset();
-    }
-);
+this.reset();
 
 
 // ======================================
