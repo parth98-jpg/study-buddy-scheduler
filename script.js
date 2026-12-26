@@ -452,12 +452,7 @@ function displayExams() {
 
     // UPDATE UPCOMING EXAM COUNT
 
-    const upcomingCount = exams.filter(
-        exam => daysRemaining(exam.date) >= 0
-    ).length;
-
-    document.querySelectorAll(".stat-card h2")[1]
-        .textContent = upcomingCount;
+    updateDashboardStats();
 }
 
 
