@@ -275,3 +275,80 @@ body {
         font-size: 23px;
     }
 }
+/* MOBILE RESPONSIVE DESIGN */
+
+@media screen and (max-width: 768px) {
+
+    .app-container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        padding: 15px;
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .sidebar nav a {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .main-content {
+        width: 100%;
+        padding: 20px 15px;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .bottom-section {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome {
+        padding: 25px 18px;
+    }
+
+    .content-card,
+    .stat-card {
+        width: 100%;
+    }
+}
+
+@media screen and (max-width: 480px) {
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar h1 {
+        font-size: 24px;
+    }
+
+    .welcome h2 {
+        font-size: 21px;
+    }
+
+    .sidebar nav a {
+        font-size: 12px;
+    }
+}
