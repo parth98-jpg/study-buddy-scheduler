@@ -1299,6 +1299,47 @@ function updateProgress() {
 
 updateProgress();
 
+
+// UPDATE DASHBOARD STATISTICS
+
+function updateDashboardStats() {
+
+    const totalSubjects = subjects.length;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const upcomingExams = exams.filter(exam => {
+        const examDate = new Date(exam.date);
+        return examDate >= today;
+    }).length;
+
+    const currentTimetable =
+        window.currentTimetable || [];
+
+    const totalStudyHours = currentTimetable.length;
+
+    const totalCompleted = completedSessions.filter(id =>
+        currentTimetable.some(session =>
+            id === `${session.day}-${session.subject}-${session.start}`
+        )
+    ).length;
+
+    document.getElementById("totalSubjects").textContent =
+        totalSubjects;
+
+    document.getElementById("totalExams").textContent =
+        upcomingExams;
+
+    document.getElementById("totalStudyHours").textContent =
+        totalStudyHours;
+
+    document.getElementById("totalCompleted").textContent =
+        totalCompleted;
+}
+
+updateDashboardStats();
+
 // UPDATE ACTIVE SIDEBAR MENU
 
 const navLinks = document.querySelectorAll(".sidebar nav a");
